@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全螢幕挑戰</title>
+  <title>影片微積分挑戰</title>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -11,47 +11,20 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #0f172a;
+      background: #000;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
     }
 
-    #entry-screen {
+    /* 一進來就是單一全螢幕影片層 */
+    #video-stage {
       position: fixed;
       inset: 0;
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
-      padding: 24px;
-      text-align: center;
-      background: #0f172a;
-    }
-    #start-btn {
-      padding: 16px 28px;
-      font-size: 18px;
-      font-weight: 700;
-      border: none;
-      border-radius: 12px;
-      background: #ef4444;
-      color: #fff;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    #lock-stage {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: #000;
+      z-index: 20;
       width: 100vw;
       height: 100vh;
-    }
-    #lock-stage.active {
-      display: block;
+      background: #000;
     }
     #yt-frame {
       width: 100%;
@@ -59,11 +32,12 @@
       border: 0;
     }
 
-    #fake-close-btn {
+    /* 關不掉的關閉按鈕與提示 */
+    #lock-close-btn {
       position: fixed;
       top: 14px;
       right: 14px;
-      z-index: 60;
+      z-index: 30;
       padding: 8px 12px;
       font-size: 13px;
       font-weight: 700;
@@ -73,34 +47,35 @@
       color: #fff;
       cursor: pointer;
     }
-    #status-toast {
+    #status-tip {
       position: fixed;
       top: 56px;
       right: 14px;
-      z-index: 60;
+      z-index: 30;
       max-width: 240px;
       padding: 8px 12px;
       border-radius: 8px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #fde047;
       font-size: 13px;
       display: none;
     }
 
-    #math-overlay {
+    /* 5 秒後跳出的微積分關卡 */
+    #math-modal {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 80;
-      background: rgba(0, 0, 0, 0.8);
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.82);
       justify-content: center;
       align-items: center;
       padding: 20px;
     }
-    #math-overlay.show {
+    #math-modal.show {
       display: flex;
     }
-    .math-card {
+    .math-box {
       width: 100%;
       max-width: 360px;
       background: #1e293b;
@@ -127,7 +102,7 @@
       font-size: 16px;
       margin-bottom: 10px;
     }
-    .math-submit {
+    .math-btn {
       width: 100%;
       padding: 11px;
       border: none;
@@ -144,127 +119,50 @@
       font-size: 13px;
       color: #fda4af;
     }
+
+    /* 算對解鎖後的畫面 */
+    #done-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #0f172a;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+      padding: 24px;
+    }
+    #done-screen.show {
+      display: flex;
+    }
   </style>
 </head>
 <body>
-  <div id="entry-screen">
-    <h1 style="margin:0; font-size:22px;">全螢幕挑戰</h1>
-    <p style="margin:0; color:#cbd5e1; font-size:14px;">
-      按下開始後會播放影片，5 秒後跳出微積分題目，算對才能解除。
-    </p>
-    <button id="start-btn" type="button">點此進入並開始</button>
-  </div>
-
-  <div id="lock-stage">
+  <div id="video-stage">
     <iframe
       id="yt-frame"
-      src=""
+      src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0"
       allow="autoplay; encrypted-media; fullscreen"
       allowfullscreen
     ></iframe>
-    <button id="fake-close-btn" type="button">✕ 關閉</button>
-    <div id="status-toast"></div>
+    <button id="lock-close-btn" type="button">✕ 關閉</button>
+    <div id="status-tip"></div>
   </div>
 
-  <div id="math-overlay">
-    <div class="math-card">
-      <h2 style="margin:0 0 6px; font-size:20px;">算對微積分才能退出</h2>
-      <div style="font-size:13px; color:#cbd5e1;">5 秒時間到！請輸入正確數值</div>
-      <div class="math-q" id="math-question"></div>
-      <input class="math-input" id="math-answer" type="text" placeholder="輸入答案（例如 8）" />
+  <div id="math-modal">
+    <div class="math-box">
+      <h2 style="margin:0 0 6px; font-size:20px;">微積分關卡</h2>
+      <div style="font-size:13px; color:#cbd5e1;">5 秒到囉！算對才能解除畫面</div>
+      <div class="math-q" id="math-q"></div>
+      <input class="math-input" id="math-ans" type="text" placeholder="輸入數值答案（例如 8）" />
       <div class="math-msg" id="math-msg"></div>
-      <button class="math-submit" id="math-submit" type="button">確認答案</button>
+      <button class="math-btn" id="math-submit" type="button">送出答案</button>
     </div>
   </div>
 
-  <script>
-    const YT_EMBED_URL = "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0";
-
-    const PROBLEMS = [
-      { q: "求定積分 ∫₀² (3x²) dx 的值", ans: 8 },
-      { q: "設 f(x) = x³ - 4x + 5，求 f'(2) 的值", ans: 8 },
-      { q: "求定積分 ∫₀¹ (6x) dx 的值", ans: 3 },
-      { q: "設 f(x) = 3x² + 2x + 1，求 f'(1) 的值", ans: 8 }
-    ];
-
-    let unlocked = false;
-    let currentProblem = null;
-    let timerId = null;
-
-    const entryScreen = document.getElementById("entry-screen");
-    const lockStage = document.getElementById("lock-stage");
-    const ytFrame = document.getElementById("yt-frame");
-    const toast = document.getElementById("status-toast");
-    const mathOverlay = document.getElementById("math-overlay");
-    const mathQuestion = document.getElementById("math-question");
-    const mathAnswer = document.getElementById("math-answer");
-    const mathMsg = document.getElementById("math-msg");
-    const startBtn = document.getElementById("start-btn");
-
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.style.display = "block";
-    }
-
-    function openMathChallenge() {
-      if (unlocked) return;
-      currentProblem = PROBLEMS[Math.floor(Math.random() * PROBLEMS.length)];
-      mathQuestion.textContent = currentProblem.q;
-      mathAnswer.value = "";
-      mathMsg.textContent = "";
-      mathOverlay.classList.add("show");
-    }
-
-    function startChallenge(e) {
-      if (e) e.preventDefault();
-      unlocked = false;
-      entryScreen.style.display = "none";
-      lockStage.classList.add("active");
-      ytFrame.src = YT_EMBED_URL;
-
-      history.pushState({ locked: true }, "");
-      window.addEventListener("popstate", handlePopState);
-
-      clearTimeout(timerId);
-      timerId = setTimeout(openMathChallenge, 5000);
-    }
-
-    function handlePopState() {
-      if (!unlocked) {
-        history.pushState({ locked: true }, "");
-        showToast("關不掉喔！先算微積分再說～");
-      }
-    }
-
-    startBtn.addEventListener("click", startChallenge);
-    startBtn.addEventListener("touchend", startChallenge, { passive: false });
-
-    document.getElementById("fake-close-btn").addEventListener("click", () => {
-      if (!unlocked) {
-        showToast("這顆關閉鍵沒用，等 5 秒算微積分才能關！");
-      }
-    });
-
-    document.getElementById("math-submit").addEventListener("click", () => {
-      const raw = mathAnswer.value.trim();
-      const val = Number(raw);
-      if (raw === "" || Number.isNaN(val)) {
-        mathMsg.textContent = "請輸入數字答案！";
-        return;
-      }
-
-      if (Math.abs(val - currentProblem.ans) < 1e-3) {
-        unlocked = true;
-        clearTimeout(timerId);
-        window.removeEventListener("popstate", handlePopState);
-        mathOverlay.classList.remove("show");
-        lockStage.classList.remove("active");
-        ytFrame.src = "";
-        entryScreen.style.display = "flex";
-      } else {
-        mathMsg.textContent = "答錯了！再算一次才能退出。";
-      }
-    });
-  </script>
-</body>
-</html>
+  <div id="done-screen">
+    <h2 style="margin:0;">已答對並解除！</h2>
+    <p style="margin:0; color:#cbd5e1; font-size:14px;">微積分通過，畫面已解鎖。</p>
+  </div>
