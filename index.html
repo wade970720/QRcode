@@ -5,169 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title></title>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      background: #000;
-      color: #fff;
+      margin: 0; padding: 0; width: 100%; height: 100dvh;
+      background: #111827; color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-      overscroll-behavior: none;
-      touch-action: none;
-      user-select: none;
+      overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none;
     }
     .meme-card.fullscreen-first {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      border-radius: 0;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      background: #000;
-      z-index: 20;
+      position: fixed; inset: 0; width: 100vw; height: 100dvh;
+      display: flex; flex-direction: column; background: #000; z-index: 20;
     }
     .meme-card.fullscreen-first img {
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      max-height: none;
-      object-fit: contain;
+      flex: 1; width: 100%; height: 100%; max-height: none; object-fit: contain;
     }
     .meme-card {
-      position: fixed;
-      width: min(290px, 84vw);
-      background: #0f172a;
-      border: 2px solid #ef4444;
-      border-radius: 12px;
+      position: fixed; width: min(290px, 84vw);
+      background: #0f172a; border: 2px solid #ef4444; border-radius: 12px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
-      overflow: hidden;
-      z-index: 25;
+      overflow: hidden; z-index: 25;
     }
     .meme-bar {
-      display: flex;
-      justify-content: flex-end;
-      padding: 8px 10px;
-      background: rgba(0, 0, 0, 0.85);
+      display: flex; justify-content: flex-end; padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.9);
     }
     .meme-close {
-      border: none;
-      border-radius: 6px;
-      padding: 5px 12px;
-      font-size: 14px;
-      font-weight: 700;
-      background: #ef4444;
-      color: #fff;
-      cursor: pointer;
+      border: none; border-radius: 6px; padding: 5px 12px;
+      font-size: 14px; font-weight: 700; background: #ef4444; color: #fff; cursor: pointer;
     }
     .meme-card img {
-      display: block;
-      width: 100%;
-      max-height: 280px;
-      object-fit: cover;
-      pointer-events: none;
+      display: block; width: 100%; max-height: 280px; object-fit: cover; pointer-events: none;
     }
     .tease-text {
-      position: fixed;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid #38bdf8;
-      color: #7dd3fc;
-      font-size: 15px;
-      font-weight: 700;
-      pointer-events: none;
-      white-space: nowrap;
-      z-index: 60;
+      position: fixed; padding: 6px 10px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid #38bdf8; color: #7dd3fc;
+      font-size: 15px; font-weight: 700; pointer-events: none; white-space: nowrap; z-index: 60;
     }
     #math-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(0, 0, 0, 0.88);
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      touch-action: auto;
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: rgba(0, 0, 0, 0.9); justify-content: center; align-items: center;
+      padding: 20px; touch-action: auto;
     }
-    #math-modal.show {
-      display: flex;
-    }
+    #math-modal.show { display: flex; }
     .math-box {
-      width: 100%;
-      max-width: 360px;
-      background: #0f172a;
-      border: 2px solid #f59e0b;
-      border-radius: 14px;
-      padding: 20px;
-      text-align: center;
+      width: 100%; max-width: 360px; background: #0f172a; border: 2px solid #f59e0b;
+      border-radius: 14px; padding: 20px; text-align: center;
     }
-    .math-header {
-      font-size: 18px;
-      font-weight: 700;
-      color: #fbbf24;
-      margin-bottom: 10px;
-    }
+    .math-header { font-size: 18px; font-weight: 700; color: #fbbf24; margin-bottom: 10px; }
     .math-q {
-      margin: 12px 0;
-      padding: 14px;
-      border-radius: 10px;
-      background: #1e293b;
-      font-size: 17px;
-      line-height: 1.5;
+      margin: 12px 0; padding: 14px; border-radius: 10px;
+      background: #1e293b; font-size: 17px; line-height: 1.5;
     }
     .math-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #64748b;
-      background: #1e293b;
-      color: #fff;
-      font-size: 16px;
-      margin-bottom: 10px;
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #64748b;
+      background: #1e293b; color: #fff; font-size: 16px; margin-bottom: 10px;
     }
-    .math-msg {
-      min-height: 20px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      color: #f87171;
-    }
+    .math-msg { min-height: 20px; margin-bottom: 10px; font-size: 13px; color: #f87171; }
     .math-btn {
-      width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 10px;
-      background: #22c55e;
-      color: #052e16;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
+      width: 100%; padding: 11px; border: none; border-radius: 10px;
+      background: #22c55e; color: #052e16; font-size: 16px; font-weight: 700; cursor: pointer;
     }
     #end-screen {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      background: #000;
-      color: #fff;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 24px;
-      font-size: 26px;
-      font-weight: 700;
+      display: none; position: fixed; inset: 0; z-index: 10000;
+      background: #000; color: #fff; justify-content: center; align-items: center;
+      text-align: center; padding: 24px; font-size: 26px; font-weight: 700;
     }
-    #end-screen.show {
-      display: flex;
-    }
+    #end-screen.show { display: flex; }
   </style>
 </head>
 <body>
@@ -180,21 +83,142 @@
       <button class="math-btn" id="math-submit" type="button">OK</button>
     </div>
   </div>
-
   <div id="end-screen">哈哈哈，什麼都沒有</div>
 
   <script>
-    // 把這裡改成你上傳到 GitHub 根目錄的實際圖檔名稱
-    const MEME_IMG = "./meme.jpg";
+    const IMG_FILE = "7db340d1-746d-4523-9b46-2f3a7aebf5ab.jpeg";
+    const MEME_IMG = `./${IMG_FILE}`;
 
     const SPAWN_ON_CLOSE = 2;
     const SPAWN_ON_WRONG = 3;
     const MAX_CARDS = 24;
     const TRIGGER_CLOSE_COUNT = 200;
     const TEASE_TEXT = "你想看嗎，略略略";
-
     const PROBLEMS = [
       { q: "∫₀² (3x²) dx", ans: 8 },
       { q: "f(x) = x³ - 4x + 5，f'(2) = ?", ans: 8 },
       { q: "∫₀¹ (6x) dx", ans: 3 },
-      { q: "f(x) = 3x² + 
+      { q: "f(x) = 3x² + 2x + 1，f'(1) = ?", ans: 8 }
+    ];
+
+    let zTop = 30, closeCount = 0, mathTriggered = false, cleared = false, current = null;
+    const mathModal = document.getElementById("math-modal");
+    const mathQ = document.getElementById("math-q");
+    const mathAns = document.getElementById("math-ans");
+    const mathMsg = document.getElementById("math-msg");
+    const mathSubmit = document.getElementById("math-submit");
+    const endScreen = document.getElementById("end-screen");
+
+    function enterFullScreen() {
+      const el = document.documentElement;
+      try {
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          el.requestFullscreen().catch(() => {});
+        } else if (!document.webkitFullscreenElement && el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      } catch (_) {}
+    }
+
+    function spawnTeaseText() {
+      if (cleared) return;
+      const vw = window.innerWidth || 390;
+      const vh = window.innerHeight || 844;
+      const el = document.createElement("div");
+      el.className = "tease-text";
+      el.textContent = TEASE_TEXT;
+      el.style.left = `${Math.floor(Math.random() * Math.max(10, vw - 170))}px`;
+      el.style.top = `${Math.floor(Math.random() * Math.max(10, vh - 40))}px`;
+      el.style.zIndex = String(++zTop);
+      document.body.appendChild(el);
+    }
+
+    function spawnCard(isFirst = false) {
+      if (cleared || document.querySelectorAll(".meme-card").length >= MAX_CARDS) return;
+      zTop += 1;
+      const card = document.createElement("div");
+      card.className = isFirst ? "meme-card fullscreen-first" : "meme-card";
+      card.style.zIndex = String(zTop);
+
+      if (!isFirst) {
+        const vw = window.innerWidth || 390;
+        const vh = window.innerHeight || 844;
+        card.style.left = `${Math.floor(Math.random() * Math.max(12, vw - 300))}px`;
+        card.style.top = `${Math.floor(Math.random() * Math.max(12, vh - 310))}px`;
+      }
+
+      card.innerHTML = `
+        <div class="meme-bar"><button class="meme-close" type="button">✕</button></div>
+        <img src="${MEME_IMG}" alt="" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='${IMG_FILE}';}" />
+      `;
+
+      card.addEventListener("pointerdown", () => {
+        enterFullScreen();
+        zTop += 1;
+        card.style.zIndex = String(zTop);
+      });
+
+      card.querySelector(".meme-close").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (cleared) return;
+        enterFullScreen();
+        card.remove();
+        closeCount += 1;
+        spawnTeaseText();
+        for (let n = 0; n < SPAWN_ON_CLOSE; n++) spawnCard(false);
+        if (closeCount >= TRIGGER_CLOSE_COUNT && !mathTriggered) {
+          mathTriggered = true;
+          openMath();
+        }
+      });
+
+      document.body.appendChild(card);
+    }
+
+    function openMath() {
+      if (cleared) return;
+      current = PROBLEMS[Math.floor(Math.random() * PROBLEMS.length)];
+      mathQ.textContent = current.q;
+      mathAns.value = "";
+      mathMsg.textContent = "";
+      mathModal.classList.add("show");
+    }
+
+    mathSubmit.addEventListener("click", () => {
+      const raw = mathAns.value.trim();
+      const val = Number(raw);
+      if (raw !== "" && !Number.isNaN(val) && Math.abs(val - current.ans) < 1e-3) {
+        cleared = true;
+        mathModal.classList.remove("show");
+        document.querySelectorAll(".meme-card, .tease-text").forEach((el) => el.remove());
+        endScreen.classList.add("show");
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } else {
+        mathMsg.textContent = "✕";
+        for (let i = 0; i < SPAWN_ON_WRONG; i++) spawnCard(false);
+      }
+    });
+
+    document.addEventListener("touchmove", (e) => {
+      if (!cleared && !mathModal.classList.contains("show")) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    try {
+      history.pushState({ lock: true }, "");
+      window.addEventListener("popstate", () => {
+        if (!cleared) {
+          history.pushState({ lock: true }, "");
+          spawnCard(false);
+        }
+      });
+    } catch (_) {}
+
+    enterFullScreen();
+    spawnCard(true);
+  </script>
+</body>
+</html>
