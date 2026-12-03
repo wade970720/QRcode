@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>測試畫面</title>
+  <title>全畫面挑戰</title>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -45,8 +45,10 @@
     .meme-card img {
       display: block;
       width: 100%;
+      min-height: 160px;
       max-height: 260px;
       object-fit: cover;
+      background: #1e293b;
     }
     #math-modal {
       display: none;
@@ -145,3 +147,91 @@
       let i = 0;
       img.src = IMG_LIST[i];
       img.onerror = () => {
+        i += 1;
+        if (i < IMG_LIST.length) img.src = IMG_LIST[i];
+      };
+    }
+
+    function spawnCard(forceCenter = false) {
+      if (cleared) return;
+      if (document.querySelectorAll(".meme-card").length >= MAX_CARDS) return;
+
+      zTop += 1;
+      const card = document.createElement("div");
+      card.className = "meme-card";
+      card.style.zIndex = String(zTop);
+
+      const vw = window.innerWidth || 390;
+      const vh = window.innerHeight || 844;
+      const maxX = Math.max(12, vw - 300);
+      const maxY = Math.max(12, vh - 310);
+
+      if (forceCenter) {
+        card.style.left = `${Math.max(12, Math.floor((vw - 290) / 2))}px`;
+        card.style.top = `${Math.max(24, Math.floor((vh - 280) / 2))}px`;
+      } else {
+        card.style.left = `${Math.floor(Math.random() * maxX)}px`;
+        card.style.top = `${Math.floor(Math.random() * maxY)}px`;
+      }
+
+      card.innerHTML = `
+        <div class="meme-bar">
+          <button class="meme-close" type="button">✕</button>
+        </div>
+        <img alt="" />
+      `;
+
+      setImgWithFallback(card.querySelector("img"));
+
+      card.addEventListener("pointerdown", () => {
+        zTop += 1;
+        card.style.zIndex = String(zTop);
+      });
+
+      card.querySelector(".meme-close").addEventListener("click", (e) => {
+        e.stopPropagation();
+        card.remove();
+        for (let n = 0; n < SPAWN_ON_CLOSE; n++) spawnCard(false);
+      });
+
+      document.body.appendChild(card);
+    }
+
+    function openMath() {
+      if (cleared) return;
+      current = PROBLEMS[Math.floor(Math.random() * PROBLEMS.length)];
+      mathQ.textContent = current.q;
+      mathAns.value = "";
+      mathMsg.textContent = "";
+      mathModal.classList.add("show");
+    }
+
+    document.getElementById("math-submit").addEventListener("click", () => {
+      const raw = mathAns.value.trim();
+      const val = Number(raw);
+      if (raw !== "" && !Number.isNaN(val) && Math.abs(val - current.ans) < 1e-3) {
+        cleared = true;
+        mathModal.classList.remove("show");
+        document.querySelectorAll(".meme-card").forEach((el) => el.remove());
+        document.body.style.background = "#000";
+      } else {
+        mathMsg.textContent = "答錯了";
+        for (let n = 0; n < SPAWN_ON_WRONG; n++) spawnCard(false);
+      }
+    });
+
+    try {
+      history.pushState({ lock: true }, "");
+      window.addEventListener("popstate", () => {
+        if (!cleared) {
+          history.pushState({ lock: true }, "");
+          spawnCard(false);
+        }
+      });
+    } catch (_) {}
+
+    spawnCard(true);
+    setTimeout(openMath, 10000);
+  </script>
+</body>
+</html>
