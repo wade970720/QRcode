@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <title></title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -10,7 +10,7 @@
       margin: 0; padding: 0; width: 100%; height: 100dvh;
       background: #111827; color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none;
+      overflow: hidden; overscroll-behavior: none; user-select: none;
     }
     .meme-card.fullscreen-first {
       position: fixed; inset: 0; width: 100vw; height: 100dvh;
@@ -44,7 +44,7 @@
     #math-modal {
       display: none; position: fixed; inset: 0; z-index: 9999;
       background: rgba(0, 0, 0, 0.9); justify-content: center; align-items: center;
-      padding: 20px; touch-action: auto;
+      padding: 20px;
     }
     #math-modal.show { display: flex; }
     .math-box {
@@ -92,7 +92,7 @@
     const SPAWN_ON_CLOSE = 2;
     const SPAWN_ON_WRONG = 3;
     const MAX_CARDS = 24;
-    const TRIGGER_CLOSE_COUNT = 200;
+    const TRIGGER_CLOSE_COUNT = 100;
     const TEASE_TEXT = "你想看嗎，略略略";
     const PROBLEMS = [
       { q: "∫₀² (3x²) dx", ans: 8 },
@@ -108,6 +108,15 @@
     const mathMsg = document.getElementById("math-msg");
     const mathSubmit = document.getElementById("math-submit");
     const endScreen = document.getElementById("end-screen");
+
+    function resetZoom() {
+      const meta = document.querySelector('meta[name="viewport"]');
+      if (!meta) return;
+      meta.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no");
+      requestAnimationFrame(() => {
+        meta.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes");
+      });
+    }
 
     function enterFullScreen() {
       const el = document.documentElement;
@@ -201,11 +210,10 @@
       }
     });
 
-    document.addEventListener("touchmove", (e) => {
-      if (!cleared && !mathModal.classList.contains("show")) {
-        e.preventDefault();
-      }
-    }, { passive: false });
+    document.addEventListener("dblclick", resetZoom);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "r" || e.key === "R") resetZoom();
+    });
 
     try {
       history.pushState({ lock: true }, "");
