@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>哈哈沒想到吧挑戰</title>
+  <title>全螢幕挑戰</title>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -11,116 +11,78 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #090d16;
-      color: #f8fafc;
+      background: #000;
+      color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
       user-select: none;
     }
 
-    .hud {
+    /* 純全螢幕容器 */
+    #screen {
       position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: 14px;
-      z-index: 90;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      padding: 10px 14px;
-      border-radius: 14px;
-      backdrop-filter: blur(8px);
-    }
-    .hud-stat {
-      font-size: 13px;
-      line-height: 1.4;
-      color: #e2e8f0;
-    }
-    .hud-stat strong {
-      color: #38bdf8;
-      font-size: 15px;
-    }
-    .math-trigger-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      background: #f59e0b;
-      color: #111827;
-      cursor: pointer;
-      white-space: nowrap;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      overflow: hidden;
     }
 
-    .img-card {
+    /* 圖片彈窗 */
+    .meme-card {
       position: fixed;
-      width: min(290px, 82vw);
-      background: #1e293b;
-      border: 2px solid #ef4444;
-      border-radius: 14px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      width: min(280px, 80vw);
+      background: #111827;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
       overflow: hidden;
-      z-index: 30;
+      z-index: 20;
     }
-    .img-card-bar {
+    .meme-bar {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
-      padding: 7px 11px;
-      background: #0f172a;
-      font-size: 12px;
-      font-weight: 700;
-      color: #cbd5e1;
+      padding: 6px 8px;
+      background: rgba(0, 0, 0, 0.65);
     }
-    .img-close-btn {
+    .meme-close {
       border: none;
       border-radius: 6px;
       padding: 3px 9px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       background: #ef4444;
       color: #fff;
       cursor: pointer;
     }
-    .img-card-body {
-      padding: 8px;
-      text-align: center;
-    }
-    .img-card-body img {
+    .meme-card img {
       display: block;
       width: 100%;
-      max-height: 240px;
+      max-height: 250px;
       object-fit: cover;
-      border-radius: 8px;
-    }
-    .img-card-tip {
-      margin-top: 6px;
-      font-size: 12px;
-      color: #fca5a5;
     }
 
-    .math-modal {
+    /* 10 秒後自動跳出的微積分視窗 */
+    #math-modal {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 120;
-      background: rgba(2, 6, 23, 0.88);
+      z-index: 999;
+      background: rgba(0, 0, 0, 0.85);
       justify-content: center;
       align-items: center;
       padding: 20px;
     }
-    .math-modal.show {
+    #math-modal.show {
       display: flex;
     }
     .math-box {
       width: 100%;
-      max-width: 370px;
-      background: #1e293b;
-      border: 2px solid #22c55e;
-      border-radius: 16px;
+      max-width: 360px;
+      background: #111827;
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
       padding: 20px;
       text-align: center;
     }
@@ -128,7 +90,7 @@
       margin: 14px 0;
       padding: 14px;
       border-radius: 10px;
-      background: #0f172a;
+      background: #030712;
       font-size: 17px;
       line-height: 1.6;
     }
@@ -136,8 +98,8 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
-      border: 1px solid #64748b;
-      background: #0f172a;
+      border: 1px solid #4b5563;
+      background: #030712;
       color: #fff;
       font-size: 16px;
       margin-bottom: 10px;
@@ -146,9 +108,9 @@
       min-height: 20px;
       margin-bottom: 10px;
       font-size: 13px;
-      color: #fda4af;
+      color: #f87171;
     }
-    .math-submit {
+    .math-btn {
       width: 100%;
       padding: 11px;
       border: none;
@@ -159,192 +121,65 @@
       font-weight: 700;
       cursor: pointer;
     }
-
-    .cleared-screen {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 150;
-      background: #0f172a;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      gap: 12px;
-      text-align: center;
-      padding: 24px;
-    }
-    .cleared-screen.show {
-      display: flex;
-    }
-    .restart-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 15px;
-      font-weight: 700;
-      background: #38bdf8;
-      color: #0f172a;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
-  <div class="hud">
-    <div class="hud-stat">
-      目前圖片：<strong id="active-count">0</strong> 張｜已關：<strong id="closed-count">0</strong> 張
-    </div>
-    <button class="math-trigger-btn" id="open-math-btn" type="button">算微積分全關</button>
-  </div>
+  <div id="screen"></div>
 
-  <div class="math-modal" id="math-modal">
+  <div id="math-modal">
     <div class="math-box">
-      <h2 style="margin:0 0 6px; font-size:20px;">微積分解除關卡</h2>
-      <div style="font-size:13px; color:#cbd5e1;">算對這題，所有圖片才會一次消失！</div>
+      <div style="font-size:18px; font-weight:700;">算對才能關掉</div>
       <div class="math-q" id="math-q"></div>
-      <input class="math-input" id="math-ans" type="text" placeholder="輸入數值答案（例如 8）" />
+      <input class="math-input" id="math-ans" type="text" placeholder="輸入答案" />
       <div class="math-msg" id="math-msg"></div>
-      <button class="math-submit" id="math-submit" type="button">送出答案</button>
+      <button class="math-btn" id="math-submit" type="button">送出</button>
     </div>
-  </div>
-
-  <div class="cleared-screen" id="cleared-screen">
-    <h2 style="margin:0;">微積分答對，全部清除！</h2>
-    <p style="margin:0; color:#cbd5e1; font-size:14px;">關卡已通過。</p>
-    <button class="restart-btn" id="restart-btn" type="button">再玩一次</button>
   </div>
 
   <script>
+    // 若上傳的不是 meme.jpg，把這裡改成你的檔名（例如 "./a8f9k2.jpeg"）
     const MEME_IMAGE_SRC = "./meme.jpg";
-    const SPAWN_PER_CLOSE = 2;
-    const MAX_CARDS = 16;
-    const AUTO_MATH_AFTER_CLOSES = 4;
+
+    // 按一次 ✕ 增殖幾張
+    const SPAWN_ON_CLOSE = 2;
+    // 答錯微積分一次多跳幾張
+    const SPAWN_ON_WRONG = 3;
+    // 畫面最多同時存在幾張，避免手機卡死
+    const MAX_CARDS = 24;
+    // 進入後幾秒跳出微積分題目
+    const MATH_DELAY_MS = 10000;
 
     const PROBLEMS = [
-      { q: "求定積分 ∫₀² (3x²) dx 的值", ans: 8 },
-      { q: "設 f(x) = x³ - 4x + 5，求 f'(2) 的值", ans: 8 },
-      { q: "求定積分 ∫₀¹ (6x) dx 的值", ans: 3 },
-      { q: "設 f(x) = 3x² + 2x + 1，求 f'(1) 的值", ans: 8 }
+      { q: "求定積分 ∫₀² (3x²) dx", ans: 8 },
+      { q: "設 f(x) = x³ - 4x + 5，求 f'(2)", ans: 8 },
+      { q: "求定積分 ∫₀¹ (6x) dx", ans: 3 },
+      { q: "設 f(x) = 3x² + 2x + 1，求 f'(1)", ans: 8 }
     ];
 
-    let cardSerial = 0;
-    let closedCount = 0;
+    let zTop = 25;
+    let cleared = false;
     let currentProblem = null;
-    let zIndexTop = 35;
 
+    const screen = document.getElementById("screen");
     const mathModal = document.getElementById("math-modal");
     const mathQ = document.getElementById("math-q");
     const mathAns = document.getElementById("math-ans");
     const mathMsg = document.getElementById("math-msg");
-    const clearedScreen = document.getElementById("cleared-screen");
-
-    function updateHud() {
-      const count = document.querySelectorAll(".img-card").length;
-      document.getElementById("active-count").textContent = String(count);
-      document.getElementById("closed-count").textContent = String(closedCount);
-    }
-
-    function openMathModal() {
-      currentProblem = PROBLEMS[Math.floor(Math.random() * PROBLEMS.length)];
-      mathQ.textContent = currentProblem.q;
-      mathAns.value = "";
-      mathMsg.textContent = "";
-      mathModal.classList.add("show");
-    }
 
     function spawnCard() {
-      const currentCards = document.querySelectorAll(".img-card").length;
-      if (currentCards >= MAX_CARDS) return;
+      if (cleared) return;
+      if (document.querySelectorAll(".meme-card").length >= MAX_CARDS) return;
 
-      cardSerial += 1;
-      zIndexTop += 1;
-
+      zTop += 1;
       const card = document.createElement("div");
-      card.className = "img-card";
-      card.style.zIndex = String(zIndexTop);
+      card.className = "meme-card";
+      card.style.zIndex = String(zTop);
 
-      const maxX = Math.max(12, window.innerWidth - 305);
-      const maxY = Math.max(12, window.innerHeight - 340);
-      card.style.left = `${Math.floor(Math.random() * maxX)}px`;
-      card.style.top = `${Math.floor(Math.random() * maxY)}px`;
+      const maxX = Math.max(8, window.innerWidth - 290);
+      const maxY = Math.max(8, window.innerHeight - 310);
+      card.style.left = `${Math.floor(Math.random() * maxX)}px`; card.style.top = `${Math.floor(Math.random() * maxY)}px`;
 
       card.innerHTML = `
-        <div class="img-card-bar">
-          <span>圖片 #${cardSerial}</span>
-          <button class="img-close-btn" type="button">✕</button>
+        <div class="meme-bar">
+          <button class="meme-close" type="button">✕</button>
         </div>
-        <div class="img-card-body">
-          <img src="${MEME_IMAGE_SRC}" alt="meme" />
-          <div class="img-card-tip">關掉這張會多跳 ${SPAWN_PER_CLOSE} 張！</div>
-        </div>
-      `;
-
-      card.addEventListener("pointerdown", () => {
-        zIndexTop += 1;
-        card.style.zIndex = String(zIndexTop);
-      });
-
-      card.querySelector(".img-close-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        card.remove();
-        closedCount += 1;
-
-        for (let i = 0; i < SPAWN_PER_CLOSE; i++) {
-          spawnCard();
-        }
-        updateHud();
-
-        if (closedCount > 0 && closedCount % AUTO_MATH_AFTER_CLOSES === 0) {
-          openMathModal();
-        }
-      });
-
-      document.body.appendChild(card);
-      updateHud();
-    }
-
-    function clearAllCards() {
-      document.querySelectorAll(".img-card").forEach((el) => el.remove());
-      updateHud();
-    }
-
-    function initGame() {
-      closedCount = 0;
-      cardSerial = 0;
-      clearAllCards();
-      clearedScreen.classList.remove("show");
-      mathModal.classList.remove("show");
-      spawnCard();
-    }
-
-    document.getElementById("open-math-btn").addEventListener("click", openMathModal);
-
-    document.getElementById("math-submit").addEventListener("click", () => {
-      const raw = mathAns.value.trim();
-      const num = Number(raw);
-      if (raw === "" || Number.isNaN(num)) {
-        mathMsg.textContent = "請輸入數字答案！";
-        return;
-      }
-
-      if (Math.abs(num - currentProblem.ans) < 1e-3) {
-        mathModal.classList.remove("show");
-        clearAllCards();
-        clearedScreen.classList.add("show");
-      } else {
-        mathMsg.textContent = "算錯了！再多跳一張圖片陪你算～";
-        spawnCard();
-      }
-    });
-
-    document.getElementById("restart-btn").addEventListener("click", initGame);
-
-    history.pushState({ trap: true }, "");
-    window.addEventListener("popstate", () => {
-      history.pushState({ trap: true }, "");
-      spawnCard();
-    });
-
-    initGame();
-  </script>
-</body>
-</html>
