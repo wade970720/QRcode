@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>全畫面挑戰</title>
+  <title></title>
   <style>
     * {
       box-sizing: border-box;
@@ -22,7 +22,6 @@
       touch-action: none;
       user-select: none;
     }
-    /* 第一張滿版全螢幕圖片 */
     .meme-card.fullscreen-first {
       position: fixed;
       inset: 0;
@@ -42,8 +41,6 @@
       max-height: none;
       object-fit: contain;
     }
-
-    /* 之後增殖出來的視窗化圖片 */
     .meme-card {
       position: fixed;
       width: min(290px, 84vw);
@@ -77,8 +74,6 @@
       object-fit: cover;
       pointer-events: none;
     }
-
-    /* 10 秒後微積分視窗 */
     #math-modal {
       display: none;
       position: fixed;
@@ -142,26 +137,23 @@
 <body>
   <div id="math-modal">
     <div class="math-box">
-      <div style="font-size:18px; font-weight:700;">算對才能關掉</div>
       <div class="math-q" id="math-q"></div>
-      <input class="math-input" id="math-ans" type="text" placeholder="輸入答案" />
+      <input class="math-input" id="math-ans" type="text" />
       <div class="math-msg" id="math-msg"></div>
-      <button class="math-btn" id="math-submit" type="button">送出</button>
+      <button class="math-btn" id="math-submit" type="button"></button>
     </div>
   </div>
 
   <script>
-    // 這裡改成你上傳到 GitHub 根目錄的大猩猩圖檔名稱（例如 "./meme.jpg" 或 "./image_b12abe.jpg"）
     const MEME_IMG = "./meme.jpg";
-
     const SPAWN_ON_CLOSE = 2;
     const SPAWN_ON_WRONG = 3;
     const MAX_CARDS = 24;
     const PROBLEMS = [
-      { q: "求定積分 ∫₀² (3x²) dx", ans: 8 },
-      { q: "設 f(x) = x³ - 4x + 5，求 f'(2)", ans: 8 },
-      { q: "求定積分 ∫₀¹ (6x) dx", ans: 3 },
-      { q: "設 f(x) = 3x² + 2x + 1，求 f'(1)", ans: 8 }
+      { q: "∫₀² (3x²) dx", ans: 8 },
+      { q: "f(x) = x³ - 4x + 5，f'(2) = ?", ans: 8 },
+      { q: "∫₀¹ (6x) dx", ans: 3 },
+      { q: "f(x) = 3x² + 2x + 1，f'(1) = ?", ans: 8 }
     ];
 
     let zTop = 30;
@@ -172,8 +164,9 @@
     const mathQ = document.getElementById("math-q");
     const mathAns = document.getElementById("math-ans");
     const mathMsg = document.getElementById("math-msg");
+    const mathSubmit = document.getElementById("math-submit");
+    mathSubmit.textContent = "OK";
 
-    // 嘗試觸發瀏覽器原生全螢幕（部分手機需點擊後才會隱藏網址列）
     function enterFullScreen() {
       const el = document.documentElement;
       try {
@@ -207,7 +200,7 @@
         <div class="meme-bar">
           <button class="meme-close" type="button">✕</button>
         </div>
-        <img src="${MEME_IMG}" alt="meme" />
+        <img src="${MEME_IMG}" alt="" />
       `;
 
       card.addEventListener("pointerdown", () => {
@@ -235,7 +228,7 @@
       mathModal.classList.add("show");
     }
 
-    document.getElementById("math-submit").addEventListener("click", () => {
+    mathSubmit.addEventListener("click", () => {
       const raw = mathAns.value.trim();
       const val = Number(raw);
       if (raw !== "" && !Number.isNaN(val) && Math.abs(val - current.ans) < 1e-3) {
@@ -247,12 +240,11 @@
           document.exitFullscreen().catch(() => {});
         }
       } else {
-        mathMsg.textContent = "答錯了";
+        mathMsg.textContent = "✕";
         for (let n = 0; n < SPAWN_ON_WRONG; n++) spawnCard(false);
       }
     });
 
-    // 防止手指滑動捲動頁面
     document.addEventListener("touchmove", (e) => {
       if (!cleared && !mathModal.classList.contains("show")) {
         e.preventDefault();
@@ -269,7 +261,6 @@
       });
     } catch (_) {}
 
-    // 載入後立刻嘗試全螢幕並跳出第一張滿版大猩猩圖片
     enterFullScreen();
     spawnCard(true);
     setTimeout(openMath, 10000);
