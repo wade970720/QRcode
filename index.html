@@ -74,6 +74,19 @@
       object-fit: cover;
       pointer-events: none;
     }
+    .tease-text {
+      position: fixed;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #38bdf8;
+      color: #7dd3fc;
+      font-size: 15px;
+      font-weight: 700;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 60;
+    }
     #math-modal {
       display: none;
       position: fixed;
@@ -97,8 +110,14 @@
       padding: 20px;
       text-align: center;
     }
+    .math-header {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-bottom: 10px;
+    }
     .math-q {
-      margin: 14px 0;
+      margin: 12px 0;
       padding: 14px;
       border-radius: 10px;
       background: #1e293b;
@@ -132,138 +151,50 @@
       font-weight: 700;
       cursor: pointer;
     }
+    #end-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: #000;
+      color: #fff;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    #end-screen.show {
+      display: flex;
+    }
   </style>
 </head>
 <body>
   <div id="math-modal">
     <div class="math-box">
+      <div class="math-header">先寫一題微積分再看</div>
       <div class="math-q" id="math-q"></div>
       <input class="math-input" id="math-ans" type="text" />
       <div class="math-msg" id="math-msg"></div>
-      <button class="math-btn" id="math-submit" type="button"></button>
+      <button class="math-btn" id="math-submit" type="button">OK</button>
     </div>
   </div>
 
+  <div id="end-screen">哈哈哈，什麼都沒有</div>
+
   <script>
+    // 把這裡改成你上傳到 GitHub 根目錄的實際圖檔名稱
     const MEME_IMG = "./meme.jpg";
+
     const SPAWN_ON_CLOSE = 2;
     const SPAWN_ON_WRONG = 3;
     const MAX_CARDS = 24;
+    const TRIGGER_CLOSE_COUNT = 200;
+    const TEASE_TEXT = "你想看嗎，略略略";
+
     const PROBLEMS = [
       { q: "∫₀² (3x²) dx", ans: 8 },
       { q: "f(x) = x³ - 4x + 5，f'(2) = ?", ans: 8 },
       { q: "∫₀¹ (6x) dx", ans: 3 },
-      { q: "f(x) = 3x² + 2x + 1，f'(1) = ?", ans: 8 }
-    ];
-
-    let zTop = 30;
-    let cleared = false;
-    let current = null;
-
-    const mathModal = document.getElementById("math-modal");
-    const mathQ = document.getElementById("math-q");
-    const mathAns = document.getElementById("math-ans");
-    const mathMsg = document.getElementById("math-msg");
-    const mathSubmit = document.getElementById("math-submit");
-    mathSubmit.textContent = "OK";
-
-    function enterFullScreen() {
-      const el = document.documentElement;
-      try {
-        if (!document.fullscreenElement && el.requestFullscreen) {
-          el.requestFullscreen().catch(() => {});
-        } else if (!document.webkitFullscreenElement && el.webkitRequestFullscreen) {
-          el.webkitRequestFullscreen();
-        }
-      } catch (_) {}
-    }
-
-    function spawnCard(isFirst = false) {
-      if (cleared) return;
-      if (document.querySelectorAll(".meme-card").length >= MAX_CARDS) return;
-
-      zTop += 1;
-      const card = document.createElement("div");
-      card.className = isFirst ? "meme-card fullscreen-first" : "meme-card";
-      card.style.zIndex = String(zTop);
-
-      if (!isFirst) {
-        const vw = window.innerWidth || 390;
-        const vh = window.innerHeight || 844;
-        const maxX = Math.max(12, vw - 300);
-        const maxY = Math.max(12, vh - 310);
-        card.style.left = `${Math.floor(Math.random() * maxX)}px`;
-        card.style.top = `${Math.floor(Math.random() * maxY)}px`;
-      }
-
-      card.innerHTML = `
-        <div class="meme-bar">
-          <button class="meme-close" type="button">✕</button>
-        </div>
-        <img src="${MEME_IMG}" alt="" />
-      `;
-
-      card.addEventListener("pointerdown", () => {
-        enterFullScreen();
-        zTop += 1;
-        card.style.zIndex = String(zTop);
-      });
-
-      card.querySelector(".meme-close").addEventListener("click", (e) => {
-        e.stopPropagation();
-        enterFullScreen();
-        card.remove();
-        for (let n = 0; n < SPAWN_ON_CLOSE; n++) spawnCard(false);
-      });
-
-      document.body.appendChild(card);
-    }
-
-    function openMath() {
-      if (cleared) return;
-      current = PROBLEMS[Math.floor(Math.random() * PROBLEMS.length)];
-      mathQ.textContent = current.q;
-      mathAns.value = "";
-      mathMsg.textContent = "";
-      mathModal.classList.add("show");
-    }
-
-    mathSubmit.addEventListener("click", () => {
-      const raw = mathAns.value.trim();
-      const val = Number(raw);
-      if (raw !== "" && !Number.isNaN(val) && Math.abs(val - current.ans) < 1e-3) {
-        cleared = true;
-        mathModal.classList.remove("show");
-        document.querySelectorAll(".meme-card").forEach((el) => el.remove());
-        document.body.style.background = "#000";
-        if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
-        }
-      } else {
-        mathMsg.textContent = "✕";
-        for (let n = 0; n < SPAWN_ON_WRONG; n++) spawnCard(false);
-      }
-    });
-
-    document.addEventListener("touchmove", (e) => {
-      if (!cleared && !mathModal.classList.contains("show")) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    try {
-      history.pushState({ lock: true }, "");
-      window.addEventListener("popstate", () => {
-        if (!cleared) {
-          history.pushState({ lock: true }, "");
-          spawnCard(false);
-        }
-      });
-    } catch (_) {}
-
-    enterFullScreen();
-    spawnCard(true);
-    setTimeout(openMath, 10000);
-  </script>
-</body>
-</html>
+      { q: "f(x) = 3x² + 
